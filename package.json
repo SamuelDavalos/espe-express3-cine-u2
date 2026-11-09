@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "db:setup": "npm run db:generate && npm run db:migrate && npm run db:seed"
   },
   "keywords": [],
   "author": "Paulo Galarza",
@@ -19,6 +23,7 @@
     "dotenv": "^18.0.8",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
+    "mongoose": "9.11.4",
     "pg": "^8.23.1"
   },
   "devDependencies": {

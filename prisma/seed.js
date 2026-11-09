@@ -1,81 +1,81 @@
 require("dotenv").config();
+const bcrypt = require("bcryptjs");
 const { PrismaClient } = require("@prisma/client");
 const { PrismaPg } = require("@prisma/adapter-pg");
 
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
-const prisma = new PrismaClient({ adapter });
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) throw new Error("DATABASE_URL is required.");
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString }),
+});
+
+async function findOrCreateTimeBlock(startTime, endTime) {
+  const start = new Date(startTime);
+  const end = new Date(endTime);
+  const existing = await prisma.timeBlock.findFirst({
+    where: { startTime: start, endTime: end },
+  });
+  if (existing) return existing;
+  return prisma.timeBlock.create({ data: { startTime: start, endTime: end } });
+}
+
+async function ensureAppointment(date, userId, timeBlockId) {
+  const appointmentDate = new Date(date);
+  const existing = await prisma.appointment.findFirst({
+    where: { date: appointmentDate, userId, timeBlockId },
+  });
+  if (existing) return existing;
+  return prisma.appointment.create({
+    data: { date: appointmentDate, userId, timeBlockId },
+  });
+}
 
 async function main() {
-  /*   await prisma.appointment.deleteMany();
-  await prisma.timeBlock.deleteMany();
-  await prisma.user.deleteMany(); */
+  const [adminHash, userHash] = await Promise.all([
+    bcrypt.hash("admin123", 10),
+    bcrypt.hash("user123", 10),
+  ]);
 
-  // Crear usuarios
-  const user1 = await prisma.user.create({
-    data: {
+  const admin = await prisma.user.upsert({
+    where: { email: "paulo.galarza@example.com" },
+    update: { name: "Paulo Galarza", password: adminHash, role: "ADMIN" },
+    create: {
       name: "Paulo Galarza",
       email: "paulo.galarza@example.com",
-      password: "admin123",
+      password: adminHash,
       role: "ADMIN",
     },
   });
-  const user2 = await prisma.user.create({
-    data: {
+  const user = await prisma.user.upsert({
+    where: { email: "julian.galarza@example.com" },
+    update: { name: "Julian Galarza", password: userHash, role: "USER" },
+    create: {
       name: "Julian Galarza",
       email: "julian.galarza@example.com",
-      password: "user123",
+      password: userHash,
       role: "USER",
     },
   });
-  // Crear bloques de tiempo
-  const timeBlock1 = await prisma.timeBlock.create({
-    data: {
-      startTime: new Date("2026-10-26T09:00:00Z"),
-      endTime: new Date("2026-10-26T11:00:00Z"),
-    },
-  });
-  const timeBlock2 = await prisma.timeBlock.create({
-    data: {
-      startTime: new Date("2026-10-26T10:00:00Z"),
-      endTime: new Date("2026-10-26T11:11:00Z"),
-    },
-  });
-  // Crear citas
-  await prisma.appointment.create({
-    data: {
-      date: new Date("2026-10-26T09:00:00Z"),
-      user: {
-        connect: {
-          id: user1.id,
-        },
-      },
-      timeBlock: {
-        connect: {
-          id: timeBlock1.id,
-        },
-      },
-    },
-  });
-  await prisma.appointment.create({
-    data: {
-      date: new Date("2026-10-26T10:00:00Z"),
-      user: {
-        connect: {
-          id: user2.id,
-        },
-      },
-      timeBlock: {
-        connect: {
-          id: timeBlock2.id,
-        },
-      },
-    },
-  });
+
+  const timeBlockOne = await findOrCreateTimeBlock(
+    "2026-10-26T09:00:00.000Z",
+    "2026-10-26T11:00:00.000Z",
+  );
+  const timeBlockTwo = await findOrCreateTimeBlock(
+    "2026-10-26T10:00:00.000Z",
+    "2026-10-26T11:11:00.000Z",
+  );
+
+  await ensureAppointment("2026-10-26T09:00:00.000Z", admin.id, timeBlockOne.id);
+  await ensureAppointment("2026-10-26T10:00:00.000Z", user.id, timeBlockTwo.id);
+  console.log("Seed listo: usuarios, bloques de tiempo y citas.");
 }
+
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
   })
   .finally(async () => {
     await prisma.$disconnect();

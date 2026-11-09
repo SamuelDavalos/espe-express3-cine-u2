@@ -1,37 +1,39 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: espe-postgres
+    container_name: espe-express2-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: espe_user
-      POSTGRES_PASSWORD: espe_password
-      POSTGRES_DB: espe_db
+      POSTGRES_USER: ${POSTGRES_USER:-espe_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-espe_password}
+      POSTGRES_DB: espe_express2_db
     ports:
-      - "5432:5432"
+      - "5434:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - espe_express2_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U espe_user -d espe_db"]
+      test: ["CMD-SHELL", "pg_isready -U espe_user -d espe_express2_db"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  pgadmin:
-    image: dpage/pgadmin4:9
-    container_name: espe-pgadmin
+  mongo:
+    image: mongo:8
+    container_name: espe-express2-mongo
     restart: unless-stopped
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@espe.com
-      PGADMIN_DEFAULT_PASSWORD: admin_password
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-espe_user}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-espe_password}
     ports:
-      - "5050:80"
+      - "27018:27017"
     volumes:
-      - pgadmin_data:/var/lib/pgadmin
-    depends_on:
-      postgres:
-        condition: service_healthy
+      - espe_express2_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
-  postgres_data:
-  pgadmin_data:
+  espe_express2_postgres_data:
+  espe_express2_mongo_data:
