@@ -1,6 +1,6 @@
 require("dotenv").config();
 const app = require("./app.js");
-const connectMongo = require("./config/mongo");
+const connectMongo = require("./db/mongo.js");
 const PORT = process.env.PORT || 3000;
 
 connectMongo()
@@ -10,6 +10,6 @@ connectMongo()
     });
   })
   .catch((error) => {
-    console.error("Could not connect to MongoDB:", error.message);
-    process.exitCode = 1;
+    console.error("Error connecting to MongoDB:", error);
+    process.exit(1);
   });
