@@ -1,0 +1,87 @@
+{
+  "comprasSimultaneas": [
+    201,
+    409
+  ],
+  "postgresql": {
+    "fila": {
+      "id": 9,
+      "movieId": "6b045a76f05d6bcb7095d5af",
+      "funcionAt": "2026-11-24T15:24:00.000Z",
+      "sala": 20,
+      "asiento": "J20"
+    },
+    "indices": [
+      {
+        "indexname": "CinemaTicket_movieId_idx",
+        "indexdef": "CREATE INDEX \"CinemaTicket_movieId_idx\" ON public.\"CinemaTicket\" USING btree (\"movieId\")"
+      },
+      {
+        "indexname": "CinemaTicket_pkey",
+        "indexdef": "CREATE UNIQUE INDEX \"CinemaTicket_pkey\" ON public.\"CinemaTicket\" USING btree (id)"
+      },
+      {
+        "indexname": "CinemaTicket_sala_funcionAt_asientoActivo_key",
+        "indexdef": "CREATE UNIQUE INDEX \"CinemaTicket_sala_funcionAt_asientoActivo_key\" ON public.\"CinemaTicket\" USING btree (sala, \"funcionAt\", \"asientoActivo\")"
+      },
+      {
+        "indexname": "CinemaTicket_userId_idx",
+        "indexdef": "CREATE INDEX \"CinemaTicket_userId_idx\" ON public.\"CinemaTicket\" USING btree (\"userId\")"
+      }
+    ]
+  },
+  "mongodb": {
+    "movies": [
+      {
+        "v": 2,
+        "key": {
+          "_id": 1
+        },
+        "name": "_id_"
+      },
+      {
+        "v": 2,
+        "key": {
+          "titulo": 1,
+          "_id": 1
+        },
+        "name": "titulo_1__id_1"
+      }
+    ],
+    "moviereviews": [
+      {
+        "v": 2,
+        "key": {
+          "_id": 1
+        },
+        "name": "_id_"
+      },
+      {
+        "v": 2,
+        "key": {
+          "ticketId": 1
+        },
+        "name": "ticketId_1",
+        "unique": true
+      },
+      {
+        "v": 2,
+        "key": {
+          "movieId": 1,
+          "createdAt": -1,
+          "_id": -1
+        },
+        "name": "movieId_1_createdAt_-1__id_-1"
+      }
+    ],
+    "resena": {
+      "_id": "6b045a76f05d6bcb7095d5b0",
+      "movieId": "6b045a76f05d6bcb7095d5af",
+      "ticketId": 9,
+      "funcionAt": "2026-11-24T15:24:00.000Z",
+      "puntuacion": 5
+    }
+  },
+  "reventaTrasCancelar": 201,
+  "resenasTrasRetiro": 0
+}

@@ -13,4 +13,6 @@ router.use("/specialties", specialities);
 router.use("/reservations", reservations);
 router.use("/users", appointments);
 
+router.use("/cine", require("./cinema"));
+
 module.exports = router;

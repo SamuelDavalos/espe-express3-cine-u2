@@ -1,31 +1,31 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: espe-express2-postgres
+    container_name: espe-express3-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-espe_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-espe_password}
       POSTGRES_DB: espe_express2_db
     ports:
-      - "5434:5432"
+      - "5435:5432"
     volumes:
       - espe_express2_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U espe_user -d espe_express2_db"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   mongo:
     image: mongo:8
-    container_name: espe-express2-mongo
+    container_name: espe-express3-mongo
     restart: unless-stopped
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-espe_user}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-espe_password}
     ports:
-      - "27018:27017"
+      - "27019:27017"
     volumes:
       - espe_express2_mongo_data:/data/db
     healthcheck:

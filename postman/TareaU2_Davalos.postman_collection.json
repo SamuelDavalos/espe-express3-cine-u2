@@ -1,0 +1,832 @@
+{
+  "info": {
+    "name": "Tarea U2 · Caso 4 · Cine (puerto 3005)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Preparar usuario A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"Cine prueba A\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const stamp = Date.now();",
+              "pm.collectionVariables.set(\"codigo\", \"CINE-\" + stamp);",
+              "pm.collectionVariables.set(\"funcionAt\", new Date(Math.ceil((stamp + 86400000) / 60000) * 60000).toISOString());",
+              "pm.sendRequest({url: pm.variables.get(\"cineBaseUrl\") + \"/api/auth/login\", method: \"POST\", header: {\"Content-Type\":\"application/json\"}, body: {mode:\"raw\", raw:JSON.stringify({email:pm.variables.get(\"emailA\"),password:pm.variables.get(\"password\")})}}, (error, response) => { if (!error && response.code === 200) pm.execution.skipRequest(); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.expect(pm.response.code).to.eql(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Iniciar sesión A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{emailA}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.eql(200));",
+              "const token = pm.response.json().token;",
+              "pm.test(\"Login devuelve JWT\", () => pm.expect(token.split(\".\")).to.have.lengthOf(3));",
+              "pm.collectionVariables.set(\"tokenA\", token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Preparar usuario B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"name\": \"Cine prueba B\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.sendRequest({url: pm.variables.get(\"cineBaseUrl\") + \"/api/auth/login\", method: \"POST\", header: {\"Content-Type\":\"application/json\"}, body: {mode:\"raw\", raw:JSON.stringify({email:pm.variables.get(\"emailB\"),password:pm.variables.get(\"password\")})}}, (error, response) => { if (!error && response.code === 200) pm.execution.skipRequest(); });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.expect(pm.response.code).to.eql(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Iniciar sesión B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.eql(200));",
+              "const token = pm.response.json().token;",
+              "pm.test(\"Login devuelve JWT\", () => pm.expect(token.split(\".\")).to.have.lengthOf(3));",
+              "pm.collectionVariables.set(\"tokenB\", token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Escritura sin JWT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Cartelera {{codigo}}\",\n  \"clasificacion\": \"12+\",\n  \"duracionMin\": 106,\n  \"codigo\": \" {{codigo}} \",\n  \"reparto\": [\n    \"Ana Rivera\",\n    \"Luis Paz\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.expect(pm.response.code).to.eql(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duración inválida",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Cartelera {{codigo}}\",\n  \"clasificacion\": \"12+\",\n  \"duracionMin\": 0,\n  \"codigo\": \" {{codigo}} \",\n  \"reparto\": [\n    \"Ana Rivera\",\n    \"Luis Paz\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.expect(pm.response.code).to.eql(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crear película",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Cartelera {{codigo}}\",\n  \"clasificacion\": \"12+\",\n  \"duracionMin\": 106,\n  \"codigo\": \" {{codigo}} \",\n  \"reparto\": [\n    \"Ana Rivera\",\n    \"Luis Paz\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.expect(pm.response.code).to.eql(201));",
+              "const movie = pm.response.json();",
+              "pm.collectionVariables.set(\"movieId\", movie._id);",
+              "pm.test(\"Código normalizado\", () => pm.expect(movie.codigo).to.eql(pm.variables.get(\"codigo\")));",
+              "pm.test(\"Virtual del reparto\", () => pm.expect(movie.cantidadEnReparto).to.eql(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Buscar y proyectar",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas?q={{codigo}}&fields=titulo,clasificacion"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.eql(200));",
+              "const rows = pm.response.json();",
+              "pm.test(\"La búsqueda devuelve la película\", () => pm.expect(rows[0]._id).to.eql(pm.variables.get(\"movieId\")));",
+              "pm.test(\"La proyección omite el reparto\", () => pm.expect(rows[0]).not.to.have.property(\"reparto\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ID de película inválido",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas/no-es-id"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.expect(pm.response.code).to.eql(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ver ficha",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas/{{movieId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.eql(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reparto duplicado",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas/{{movieId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reparto\": [\n    \"Ana\",\n    \"ANA\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.expect(pm.response.code).to.eql(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Actualizar ficha",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas/{{movieId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"duracionMin\": 109\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.eql(200));",
+              "pm.test(\"Duración actualizada\", () => pm.expect(pm.response.json().duracionMin).to.eql(109));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Compra de película inexistente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/entradas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"movieId\": \"000000000000000000000001\",\n  \"funcionAt\": \"{{funcionAt}}\",\n  \"sala\": 19,\n  \"asiento\": \"b12\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.expect(pm.response.code).to.eql(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comprar asiento",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/entradas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"movieId\": \"{{movieId}}\",\n  \"funcionAt\": \"{{funcionAt}}\",\n  \"sala\": 19,\n  \"asiento\": \"b12\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.expect(pm.response.code).to.eql(201));",
+              "const ticket = pm.response.json();",
+              "pm.collectionVariables.set(\"ticketId\", ticket.id);",
+              "pm.collectionVariables.set(\"ownerId\", ticket.userId);",
+              "pm.test(\"Asiento normalizado\", () => pm.expect(ticket.asiento).to.eql(\"B12\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rechazar asiento duplicado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenB}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/entradas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"movieId\": \"{{movieId}}\",\n  \"funcionAt\": \"{{funcionAt}}\",\n  \"sala\": 19,\n  \"asiento\": \"b12\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.expect(pm.response.code).to.eql(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar entradas unidas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/entradas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.eql(200));",
+              "const ticket = pm.response.json().find(row => row.id === Number(pm.variables.get(\"ticketId\")));",
+              "pm.test(\"Incluye la película de MongoDB\", () => pm.expect(ticket.pelicula._id).to.eql(pm.variables.get(\"movieId\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reseña con entrada inexistente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/resenas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticketId\": 2147483647,\n  \"puntuacion\": 4,\n  \"comentario\": \"Buena función\",\n  \"userId\": 999999\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.expect(pm.response.code).to.eql(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rechazar reseña ajena",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenB}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/resenas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticketId\": \"{{ticketId}}\",\n  \"puntuacion\": 4,\n  \"comentario\": \"Buena función\",\n  \"userId\": 999999\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.expect(pm.response.code).to.eql(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publicar reseña",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/resenas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticketId\": \"{{ticketId}}\",\n  \"puntuacion\": 4,\n  \"comentario\": \"Buena función\",\n  \"userId\": 999999\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.expect(pm.response.code).to.eql(201));",
+              "const review = pm.response.json();",
+              "pm.test(\"Usuario obtenido del JWT\", () => pm.expect(review.userId).to.eql(Number(pm.variables.get(\"ownerId\"))));",
+              "pm.test(\"Función copiada de PostgreSQL\", () => pm.expect(review.funcionAt).to.eql(pm.variables.get(\"funcionAt\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rechazar reseña duplicada",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/resenas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticketId\": \"{{ticketId}}\",\n  \"puntuacion\": 4,\n  \"comentario\": \"Buena función\",\n  \"userId\": 999999\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.expect(pm.response.code).to.eql(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listar reseñas y agregado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas/{{movieId}}/resenas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.eql(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Populate devuelve el título\", () => pm.expect(result.resenas[0].movieId.titulo).to.include(pm.variables.get(\"codigo\")));",
+              "pm.test(\"Agregado de calificaciones\", () => { pm.expect(result.promedio).to.eql(4); pm.expect(result.cantidad).to.eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Borrado protegido",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas/{{movieId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.expect(pm.response.code).to.eql(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancelar entrada",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/entradas/{{ticketId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.expect(pm.response.code).to.eql(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Proteger historial con reseña",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/entradas/{{ticketId}}/historial"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.expect(pm.response.code).to.eql(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retirar película y reseña",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas/{{movieId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.expect(pm.response.code).to.eql(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verificar retiro",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{cineBaseUrl}}/api/cine/peliculas/{{movieId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.expect(pm.response.code).to.eql(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Limpiar historial y verificar cascada",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{cineBaseUrl}}/api/cine/entradas/{{ticketId}}/historial"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.expect(pm.response.code).to.eql(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "cineBaseUrl",
+      "value": "http://localhost:3005"
+    },
+    {
+      "key": "emailA",
+      "value": "cine-a@example.test"
+    },
+    {
+      "key": "emailB",
+      "value": "cine-b@example.test"
+    },
+    {
+      "key": "password",
+      "value": "Cine-demo-local-2026!"
+    },
+    {
+      "key": "tokenA",
+      "value": ""
+    },
+    {
+      "key": "tokenB",
+      "value": ""
+    },
+    {
+      "key": "movieId",
+      "value": ""
+    },
+    {
+      "key": "ticketId",
+      "value": ""
+    },
+    {
+      "key": "ownerId",
+      "value": ""
+    },
+    {
+      "key": "codigo",
+      "value": ""
+    },
+    {
+      "key": "funcionAt",
+      "value": ""
+    }
+  ]
+}
